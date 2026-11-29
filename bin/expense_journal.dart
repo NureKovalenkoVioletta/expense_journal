@@ -15,6 +15,8 @@ const String _travelCategory = 'Подорожі';
 
 const String _missingId = '2026-12-31/Подорожі';
 
+const List<String> _codesWithUnsupported = ['USD', 'GBP', 'EUR'];
+
 void _printSection(String title) {
   print('');
   print(title);
@@ -197,6 +199,22 @@ Future<void> main() async {
   stopwatch.reset();
   await Future.wait(codes.map(fetchRate));
   print('Одночасно (Future.wait): ${stopwatch.elapsedMilliseconds} мс');
+
+  _printSection('Помилка в групі операцій');
+  try {
+    await Future.wait(_codesWithUnsupported.map(fetchRate));
+  } on UnsupportedError catch (error) {
+    print('Future.wait: $error');
+  }
+  try {
+    await _codesWithUnsupported.map(fetchRate).wait;
+  } on ParallelWaitError<List<double?>, List<AsyncError?>> catch (error) {
+    print('.wait, результати: ${error.values}');
+    print(
+      '.wait, помилки: '
+      '${error.errors.map((asyncError) => asyncError?.error).toList()}',
+    );
+  }
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
