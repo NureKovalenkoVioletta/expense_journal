@@ -15,7 +15,9 @@ const String _travelCategory = 'Подорожі';
 
 const String _missingId = '2026-12-31/Подорожі';
 
-const List<String> _codesWithUnsupported = ['USD', 'GBP', 'EUR'];
+const String _unsupportedCode = 'GBP';
+
+const List<String> _codesWithUnsupported = ['USD', _unsupportedCode, 'EUR'];
 
 void _printSection(String title) {
   print('');
@@ -215,6 +217,24 @@ Future<void> main() async {
       '${error.errors.map((asyncError) => asyncError?.error).toList()}',
     );
   }
+
+  _printSection('Неспіймана асинхронна помилка');
+  final zoneError = Completer<void>();
+  runZonedGuarded(
+    () {
+      try {
+        unawaited(fetchRate(_unsupportedCode));
+        print('try завершився без помилки');
+      } on UnsupportedError catch (error) {
+        print('catch спіймав: $error');
+      }
+    },
+    (error, stackTrace) {
+      print('Зона отримала неспійману помилку: $error');
+      zoneError.complete();
+    },
+  );
+  await zoneError.future;
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
