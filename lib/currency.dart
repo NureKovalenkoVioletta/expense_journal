@@ -30,3 +30,13 @@ enum Currency {
   /// Перераховує суму [amount] у цій валюті в гривні
   double toUah(double amount) => amount * uahRate;
 }
+
+/// Імітована затримка завантаження курсу валюти
+const Duration rateFetchDelay = Duration(milliseconds: 500);
+
+/// Імітує завантаження курсу валюти з кодом [code] із зовнішнього джерела
+Future<double> fetchRate(String code) async {
+  await Future<void>.delayed(rateFetchDelay);
+  return Currency.tryParse(code)?.uahRate ??
+      (throw UnsupportedError('Курс для валюти $code недоступний'));
+}

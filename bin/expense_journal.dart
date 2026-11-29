@@ -187,6 +187,17 @@ Future<void> main() async {
   await withAwait.save(expenses.first);
   print('З await, записів одразу після save: ${withAwait.length}');
 
+  _printSection('Послідовно й одночасно');
+  final codes = Currency.values.map((currency) => currency.code).toList();
+  final stopwatch = Stopwatch()..start();
+  for (final code in codes) {
+    await fetchRate(code);
+  }
+  print('Послідовно: ${stopwatch.elapsedMilliseconds} мс');
+  stopwatch.reset();
+  await Future.wait(codes.map(fetchRate));
+  print('Одночасно (Future.wait): ${stopwatch.elapsedMilliseconds} мс');
+
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
   print(
