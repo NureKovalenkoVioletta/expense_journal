@@ -1,6 +1,7 @@
 import 'expense.dart';
 import 'payment.dart';
 
+export 'async_repository.dart';
 export 'currency.dart';
 export 'expense.dart';
 export 'payment.dart';

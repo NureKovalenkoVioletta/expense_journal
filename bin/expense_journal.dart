@@ -19,7 +19,7 @@ void _printSection(String title) {
   print(_sectionLine);
 }
 
-void main() {
+Future<void> main() async {
   final rejected = rawExpenses.where((line) => Expense.tryParse(line) == null);
   final parsedCount = rawExpenses.length - rejected.length;
 
@@ -164,6 +164,18 @@ void main() {
     'Оплачено карткою: '
     '${repository.where((expense) => expense.isCardPayment).length} записів',
   );
+
+  _printSection('Асинхронне сховище');
+  final storage = AsyncRepository<Expense>();
+  for (final expense in expenses.take(_previewCount)) {
+    await storage.save(expense);
+  }
+  print('Збережено записів: ${storage.length}');
+  final loaded = await storage.load(firstId);
+  print('Завантажено за id $firstId: $loaded');
+  print('Видалено $firstId: ${await storage.delete(firstId)}');
+  print('Повторне завантаження $firstId: ${await storage.load(firstId)}');
+  print('Записів після видалення: ${storage.length}');
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
