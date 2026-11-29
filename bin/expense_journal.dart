@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:expense_journal/expense_data.dart';
 import 'package:expense_journal/expense_journal.dart';
 
@@ -176,6 +178,14 @@ Future<void> main() async {
   print('Видалено $firstId: ${await storage.delete(firstId)}');
   print('Повторне завантаження $firstId: ${await storage.load(firstId)}');
   print('Записів після видалення: ${storage.length}');
+
+  _printSection('Забутий await');
+  final withoutAwait = AsyncRepository<Expense>();
+  unawaited(withoutAwait.save(expenses.first));
+  print('Без await, записів одразу після save: ${withoutAwait.length}');
+  final withAwait = AsyncRepository<Expense>();
+  await withAwait.save(expenses.first);
+  print('З await, записів одразу після save: ${withAwait.length}');
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
