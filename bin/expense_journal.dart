@@ -308,6 +308,26 @@ Future<void> main() async {
   await listenDone.future;
   await errorSubscription.cancel();
 
+  _printSection('Одноразова й широкомовна підписка');
+  final single = ExpenseEventSource();
+  final firstListener = single.events.listen(print);
+  try {
+    single.events.listen(print);
+  } on StateError catch (error) {
+    print('Друга підписка на звичайний потік: $error');
+  }
+  await firstListener.cancel();
+  await single.close();
+  final shared = ExpenseEventSource();
+  final broadcast = shared.events.asBroadcastStream();
+  final listenerA = broadcast.listen((event) => print('Слухач 1: $event'));
+  final listenerB = broadcast.listen((event) => print('Слухач 2: $event'));
+  shared.emitAdded(expenses[4]);
+  await Future<void>.delayed(Duration.zero);
+  await listenerA.cancel();
+  await listenerB.cancel();
+  await shared.close();
+
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
   print(
