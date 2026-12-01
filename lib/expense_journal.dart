@@ -8,6 +8,7 @@ export 'expense.dart';
 export 'expense_events.dart';
 export 'payment.dart';
 export 'repository.dart';
+export 'simulation.dart';
 
 /// Перевіряє значення [expense] і повертає перелік виявлених порушень
 List<String> validateExpense(Expense expense) => [

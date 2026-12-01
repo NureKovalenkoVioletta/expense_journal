@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:expense_journal/expense_data.dart';
 import 'package:expense_journal/expense_journal.dart';
@@ -16,6 +17,8 @@ const String _travelCategory = 'Подорожі';
 const String _missingId = '2026-12-31/Подорожі';
 
 const String _unsupportedCode = 'GBP';
+
+const Duration _tickInterval = Duration(milliseconds: 10);
 
 const String _syncErrorMessage = 'Не вдалося синхронізувати журнал';
 
@@ -338,6 +341,31 @@ Future<void> main() async {
   await for (final line in largeAdditions(feed.events, _previewCount)) {
     print('Велика витрата: $line');
   }
+
+  _printSection('Ізолят');
+  var ticks = 0;
+  var ticker = Timer.periodic(_tickInterval, (_) => ticks++);
+  final heavyStopwatch = Stopwatch()..start();
+  final mainTotal = simulatedTotalUah(simulatedExpenseCount);
+  final mainMs = heavyStopwatch.elapsedMilliseconds;
+  await Future<void>.delayed(Duration.zero);
+  ticker.cancel();
+  print(
+    'У головному ізоляті: $mainMs мс, тіків таймера: $ticks, '
+    'сума ${mainTotal.toStringAsFixed(amountFractionDigits)} UAH',
+  );
+  ticks = 0;
+  ticker = Timer.periodic(_tickInterval, (_) => ticks++);
+  heavyStopwatch.reset();
+  final isolateTotal = await Isolate.run(
+    () => simulatedTotalUah(simulatedExpenseCount),
+  );
+  final isolateMs = heavyStopwatch.elapsedMilliseconds;
+  ticker.cancel();
+  print(
+    'В Isolate.run: $isolateMs мс, тіків таймера: $ticks, '
+    'сума ${isolateTotal.toStringAsFixed(amountFractionDigits)} UAH',
+  );
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
