@@ -4,6 +4,7 @@ import 'payment.dart';
 export 'async_repository.dart';
 export 'currency.dart';
 export 'expense.dart';
+export 'expense_events.dart';
 export 'payment.dart';
 export 'repository.dart';
 

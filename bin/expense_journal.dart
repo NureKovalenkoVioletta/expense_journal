@@ -253,6 +253,18 @@ Future<void> main() async {
   print('Минуло ${storageDelay.inMilliseconds} мс, підписуємося');
   print('Отримано записів: ${await lazyStream.length}');
 
+  _printSection('StreamController');
+  final journal = ExpenseEventSource();
+  journal.emitAdded(expenses[0]);
+  journal.emitAdded(expenses[1]);
+  journal.emitRemoved(expenses[0]);
+  print('Додано 3 події, підписки ще немає');
+  final closed = journal.close();
+  await for (final event in journal.events) {
+    print('Подія: $event');
+  }
+  await closed;
+
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
   print(
