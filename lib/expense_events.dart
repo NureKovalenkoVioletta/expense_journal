@@ -43,6 +43,9 @@ class ExpenseEventSource {
   void emitRemoved(Expense expense) =>
       _controller.add(ExpenseEvent(ExpenseChange.removed, expense));
 
+  /// Передає в потік помилку [error] замість чергової події
+  void emitError(Object error) => _controller.addError(error);
+
   /// Закриває потік: після цього нових подій не буде
   Future<void> close() => _controller.close();
 }

@@ -17,6 +17,8 @@ const String _missingId = '2026-12-31/Подорожі';
 
 const String _unsupportedCode = 'GBP';
 
+const String _syncErrorMessage = 'Не вдалося синхронізувати журнал';
+
 const List<String> _codesWithUnsupported = ['USD', _unsupportedCode, 'EUR'];
 
 void _printSection(String title) {
@@ -28,6 +30,15 @@ void _printSection(String title) {
 Stream<Expense> _tracedWatch(AsyncRepository<Expense> storage) async* {
   print('Тіло генератора почало виконання');
   yield* storage.watchAll();
+}
+
+ExpenseEventSource _sourceWithError(List<Expense> items) {
+  final source = ExpenseEventSource()
+    ..emitAdded(items[0])
+    ..emitError(StateError(_syncErrorMessage))
+    ..emitAdded(items[1]);
+  unawaited(source.close());
+  return source;
 }
 
 Future<void> main() async {
@@ -278,6 +289,24 @@ Future<void> main() async {
   liveJournal.emitAdded(expenses[3]);
   print('Після скасування додано ще одну подію');
   await liveJournal.close();
+
+  _printSection('Помилка посеред потоку');
+  try {
+    await for (final event in _sourceWithError(expenses).events) {
+      print('await for: $event');
+    }
+  } on StateError catch (error) {
+    print('await for зупинився на помилці: $error');
+  }
+  final listenDone = Completer<void>();
+  final errorSubscription = _sourceWithError(expenses).events.listen(
+    (event) => print('listen: $event'),
+    onError: (Object error) => print('listen отримав помилку: $error'),
+    onDone: listenDone.complete,
+    cancelOnError: false,
+  );
+  await listenDone.future;
+  await errorSubscription.cancel();
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
