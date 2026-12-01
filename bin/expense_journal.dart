@@ -265,6 +265,20 @@ Future<void> main() async {
   }
   await closed;
 
+  _printSection('Підписка listen');
+  final liveJournal = ExpenseEventSource();
+  final subscription = liveJournal.events.listen(
+    (event) => print('listen отримав: $event'),
+  );
+  liveJournal.emitAdded(expenses[2]);
+  liveJournal.emitRemoved(expenses[2]);
+  await Future<void>.delayed(Duration.zero);
+  await subscription.cancel();
+  print('Підписку скасовано');
+  liveJournal.emitAdded(expenses[3]);
+  print('Після скасування додано ще одну подію');
+  await liveJournal.close();
+
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
   print(
