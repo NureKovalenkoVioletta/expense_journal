@@ -25,6 +25,11 @@ void _printSection(String title) {
   print(_sectionLine);
 }
 
+Stream<Expense> _tracedWatch(AsyncRepository<Expense> storage) async* {
+  print('Тіло генератора почало виконання');
+  yield* storage.watchAll();
+}
+
 Future<void> main() async {
   final rejected = rawExpenses.where((line) => Expense.tryParse(line) == null);
   final parsedCount = rawExpenses.length - rejected.length;
@@ -240,6 +245,13 @@ Future<void> main() async {
   await for (final expense in storage.watchAll()) {
     print('Отримано з потоку: $expense');
   }
+
+  _printSection('Лінивість генератора');
+  final lazyStream = _tracedWatch(storage);
+  print('Потік створено, підписки ще немає');
+  await Future<void>.delayed(storageDelay);
+  print('Минуло ${storageDelay.inMilliseconds} мс, підписуємося');
+  print('Отримано записів: ${await lazyStream.length}');
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
