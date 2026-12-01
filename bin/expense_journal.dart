@@ -236,6 +236,11 @@ Future<void> main() async {
   );
   await zoneError.future;
 
+  _printSection('Генератор async*');
+  await for (final expense in storage.watchAll()) {
+    print('Отримано з потоку: $expense');
+  }
+
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
   print(

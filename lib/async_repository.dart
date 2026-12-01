@@ -3,6 +3,9 @@ import 'repository.dart';
 /// Імітована затримка однієї операції сховища
 const Duration storageDelay = Duration(milliseconds: 300);
 
+/// Інтервал між сутностями, які видає потік сховища
+const Duration streamInterval = Duration(milliseconds: 100);
+
 /// Асинхронне сховище сутностей; затримка імітує звернення до джерела даних
 class AsyncRepository<T extends Identifiable> {
   final Map<String, T> _items = {};
@@ -26,5 +29,13 @@ class AsyncRepository<T extends Identifiable> {
   Future<bool> delete(String id) async {
     await Future<void>.delayed(storageDelay);
     return _items.remove(id) != null;
+  }
+
+  /// Видає сутності сховища по одній з інтервалом [streamInterval]
+  Stream<T> watchAll() async* {
+    for (final item in _items.values) {
+      await Future<void>.delayed(streamInterval);
+      yield item;
+    }
   }
 }
