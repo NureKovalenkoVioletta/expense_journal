@@ -328,6 +328,17 @@ Future<void> main() async {
   await listenerB.cancel();
   await shared.close();
 
+  _printSection('Конвеєр потоку');
+  final feed = ExpenseEventSource();
+  for (final expense in expenses) {
+    feed.emitAdded(expense);
+  }
+  feed.emitRemoved(expenses.first);
+  unawaited(feed.close());
+  await for (final line in largeAdditions(feed.events, _previewCount)) {
+    print('Велика витрата: $line');
+  }
+
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
   print(

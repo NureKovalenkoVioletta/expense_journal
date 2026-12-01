@@ -1,4 +1,5 @@
 import 'expense.dart';
+import 'expense_events.dart';
 import 'payment.dart';
 
 export 'async_repository.dart';
@@ -34,6 +35,16 @@ String expenseClass(Expense expense) =>
       (final amount, _) when amount >= largeExpenseThresholdUah => 'велика',
       _ => 'звичайна',
     };
+
+/// Повертає потік описів перших [count] доданих великих витрат із потоку подій [events]
+Stream<String> largeAdditions(Stream<ExpenseEvent> events, int count) => events
+    .where(
+      (event) =>
+          event.change == ExpenseChange.added &&
+          event.expense.amountInUah >= largeExpenseThresholdUah,
+    )
+    .map((event) => '${event.expense}')
+    .take(count);
 
 /// Повертає загальну суму в гривнях за витратами, оплаченими карткою
 double totalCardSpendingUah(Iterable<Expense> expenses) =>
