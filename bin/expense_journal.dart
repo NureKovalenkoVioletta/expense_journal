@@ -20,6 +20,8 @@ const String _unsupportedCode = 'GBP';
 
 const Duration _tickInterval = Duration(milliseconds: 10);
 
+var _processedRecords = 0;
+
 const String _syncErrorMessage = 'Не вдалося синхронізувати журнал';
 
 const List<String> _codesWithUnsupported = ['USD', _unsupportedCode, 'EUR'];
@@ -366,6 +368,11 @@ Future<void> main() async {
     'В Isolate.run: $isolateMs мс, тіків таймера: $ticks, '
     'сума ${isolateTotal.toStringAsFixed(amountFractionDigits)} UAH',
   );
+
+  _printSection('Глобальна змінна в ізоляті');
+  final insideIsolate = await Isolate.run(() => ++_processedRecords);
+  print('Усередині Isolate.run: _processedRecords = $insideIsolate');
+  print('У головному ізоляті: _processedRecords = $_processedRecords');
 
   _printSection('Вік записів');
   final byDate = sortByDate(expenses);
