@@ -1,25 +1,41 @@
 import 'package:args/command_runner.dart';
 
+import 'currency.dart';
 import 'expense.dart';
 import 'expense_processing.dart';
+import 'json_storage.dart';
+import 'payment.dart';
+
+/// Назва глобальної опції зі шляхом до файлу витрат
+const String fileOption = 'file';
 
 const String _categoryOption = 'category';
 const String _sortOption = 'sort';
 const String _limitOption = 'limit';
 const String _descendingFlag = 'descending';
 const String _byOption = 'by';
+const String _amountOption = 'amount';
+const String _currencyOption = 'currency';
+const String _paymentOption = 'payment';
+const String _dateOption = 'date';
+const String _noteOption = 'note';
 
 const String _sortByDate = 'date';
 const String _sortByAmount = 'amount';
 const String _byCategory = 'category';
 const String _byPayment = 'payment';
 
-/// Команда `list`: виводить витрати з фільтром, сортуванням і обмеженням кількості
-class ListCommand extends Command<String> {
-  final List<Expense> _expenses;
+/// Базова команда, що працює з файлом витрат
+abstract class ExpenseCommand extends Command<String> {
+  /// Сховище у файлі, заданому глобальною опцією [fileOption]
+  JsonExpenseStorage get storage =>
+      JsonExpenseStorage(globalResults?.option(fileOption) ?? defaultDataPath);
+}
 
-  /// Створює команду для перегляду [_expenses]
-  ListCommand(this._expenses) {
+/// Команда `list`: виводить витрати з фільтром, сортуванням і обмеженням кількості
+class ListCommand extends ExpenseCommand {
+  /// Створює команду з опціями фільтра, сортування й кількості
+  ListCommand() {
     argParser
       ..addOption(_categoryOption, abbr: 'c', help: 'Лише витрати категорії')
       ..addOption(
@@ -45,16 +61,18 @@ class ListCommand extends Command<String> {
   String get description => 'Показати витрати';
 
   @override
-  String run() {
+  Future<String> run() async {
+    final limit = _parseLimit();
+    final expenses = await storage.load();
     final category = argResults?.option(_categoryOption);
     final descending = argResults?.flag(_descendingFlag) ?? false;
     final filtered = category == null
-        ? _expenses
-        : _expenses.where(isInCategory(category));
+        ? expenses
+        : expenses.where(isInCategory(category));
     final sorted = argResults?.option(_sortOption) == _sortByAmount
         ? sortByAmount(filtered, descending: descending)
         : sortByDate(filtered, descending: descending);
-    final selected = sorted.take(_parseLimit() ?? sorted.length);
+    final selected = sorted.take(limit ?? sorted.length);
     return selected.isEmpty ? 'Витрат не знайдено' : selected.join('\n');
   }
 
@@ -70,11 +88,9 @@ class ListCommand extends Command<String> {
 }
 
 /// Команда `report`: виводить суми витрат у гривнях за групами
-class ReportCommand extends Command<String> {
-  final List<Expense> _expenses;
-
-  /// Створює команду для звіту за [_expenses]
-  ReportCommand(this._expenses) {
+class ReportCommand extends ExpenseCommand {
+  /// Створює команду з опцією ознаки групування
+  ReportCommand() {
     argParser.addOption(
       _byOption,
       abbr: 'b',
@@ -91,15 +107,79 @@ class ReportCommand extends Command<String> {
   String get description => 'Показати суми за групами';
 
   @override
-  String run() {
+  Future<String> run() async {
+    final expenses = await storage.load();
     final groups = argResults?.option(_byOption) == _byPayment
-        ? groupByPaymentKind(_expenses)
-        : groupByCategory(_expenses);
+        ? groupByPaymentKind(expenses)
+        : groupByCategory(expenses);
     final totals = totalByGroupUah(groups).entries.map(
       (group) =>
           '${group.key}: ${group.value.toStringAsFixed(amountFractionDigits)} UAH',
     );
-    final total = _expenses.totalUah.toStringAsFixed(amountFractionDigits);
+    final total = expenses.totalUah.toStringAsFixed(amountFractionDigits);
     return [...totals, 'Разом: $total UAH'].join('\n');
   }
+}
+
+/// Команда `add`: додає витрату до файлу
+class AddCommand extends ExpenseCommand {
+  /// Створює команду з опціями полів витрати
+  AddCommand() {
+    argParser
+      ..addOption(_categoryOption, abbr: 'c', help: 'Категорія (обов’язкова)')
+      ..addOption(_amountOption, abbr: 'a', help: 'Сума (обов’язкова)')
+      ..addOption(
+        _currencyOption,
+        help: 'Валюта',
+        allowed: Currency.values.map((currency) => currency.code),
+        defaultsTo: Currency.uah.code,
+      )
+      ..addOption(
+        _paymentOption,
+        abbr: 'p',
+        help: 'Спосіб оплати: cash, card:<16 цифр> або transfer:<IBAN>',
+        defaultsTo: cashPayment,
+      )
+      ..addOption(_dateOption, help: 'Дата РРРР-ММ-ДД (типово сьогодні)')
+      ..addOption(_noteOption, help: 'Примітка', defaultsTo: '');
+  }
+
+  @override
+  String get name => 'add';
+
+  @override
+  String get description => 'Додати витрату';
+
+  @override
+  Future<String> run() async {
+    final expense = _parseExpense();
+    final violations = validateExpense(expense);
+    if (violations.isNotEmpty) usageException(violations.join(', '));
+    await storage.save([...await storage.load(), expense]);
+    return 'Додано: $expense';
+  }
+
+  Expense _parseExpense() {
+    final amount = double.tryParse(_option(_amountOption));
+    if (amount == null || !amount.isFinite) {
+      usageException('Сума має бути числом');
+    }
+    final dateText = argResults?.option(_dateOption);
+    final date = dateText == null
+        ? DateTime.now()
+        : DateTime.tryParse(dateText);
+    if (date == null) usageException('Дата має бути у форматі РРРР-ММ-ДД');
+    return Expense(
+      date: date,
+      category: _option(_categoryOption),
+      amount: amount,
+      currency: _option(_currencyOption),
+      payment: _option(_paymentOption),
+      note: _option(_noteOption),
+    );
+  }
+
+  String _option(String name) =>
+      argResults?.option(name) ??
+      usageException('Не задано обов’язкову опцію --$name');
 }

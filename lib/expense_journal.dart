@@ -9,5 +9,6 @@ export 'src/expense.dart';
 export 'src/expense_data.dart';
 export 'src/expense_events.dart';
 export 'src/expense_processing.dart';
+export 'src/json_storage.dart';
 export 'src/payment.dart';
 export 'src/repository.dart';

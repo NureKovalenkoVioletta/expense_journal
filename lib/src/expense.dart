@@ -2,7 +2,7 @@ import 'currency.dart';
 import 'payment.dart';
 import 'repository.dart';
 
-/// Дата, відносно якої визначаються вік запису та майбутні дати
+/// Дата, відносно якої визначається вік запису
 final DateTime referenceDate = DateTime(2026, 11, 1);
 
 /// Кількість знаків після коми у виведених сумах
@@ -44,6 +44,32 @@ class const Expense({
       _cache.putIfAbsent(line, () => Expense.fromCsv(line));
 
   static final Map<String, Expense> _cache = {};
+
+  /// Створює витрату з розібраного JSON або кидає [FormatException], якщо запис некоректний
+  factory Expense.fromJson(Map<String, Object?> json) {
+    try {
+      return Expense(
+        date: DateTime.parse(json['date'] as String),
+        category: json['category'] as String,
+        amount: (json['amount'] as num).toDouble(),
+        currency: json['currency'] as String,
+        payment: json['payment'] as String,
+        note: json['note'] as String,
+      );
+    } on TypeError {
+      throw const FormatException('Некоректне поле в записі витрати');
+    }
+  }
+
+  /// Перетворює витрату на мапу, придатну для запису в JSON
+  Map<String, Object?> toJson() => {
+    'date': isoDate,
+    'category': category,
+    'amount': amount,
+    'currency': currency,
+    'payment': payment,
+    'note': note,
+  };
 
   /// Розбирає рядок журналу [line] або повертає `null`, якщо формат некоректний
   static Expense? tryParse(String line) {

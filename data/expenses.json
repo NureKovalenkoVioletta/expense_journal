@@ -1,0 +1,106 @@
+[
+  {
+    "date": "2026-10-01",
+    "category": "Продукти",
+    "amount": 845.3,
+    "currency": "UAH",
+    "payment": "card:4111111111111111",
+    "note": "Тижневі покупки"
+  },
+  {
+    "date": "2026-10-02",
+    "category": "Транспорт",
+    "amount": 30.0,
+    "currency": "UAH",
+    "payment": "cash",
+    "note": "Метро"
+  },
+  {
+    "date": "2026-10-03",
+    "category": "Кафе",
+    "amount": 12.5,
+    "currency": "EUR",
+    "payment": "card:5500000000000004",
+    "note": "Обід у відрядженні"
+  },
+  {
+    "date": "2026-10-05",
+    "category": "Комунальні послуги",
+    "amount": 2150.0,
+    "currency": "UAH",
+    "payment": "transfer:UA213223130000026007233566001",
+    "note": "Опалення та вода"
+  },
+  {
+    "date": "2026-10-06",
+    "category": "Розваги",
+    "amount": 350.0,
+    "currency": "UAH",
+    "payment": "cash",
+    "note": "Кіно"
+  },
+  {
+    "date": "2026-10-08",
+    "category": "Аптека",
+    "amount": 420.75,
+    "currency": "UAH",
+    "payment": "card:5500000000000004",
+    "note": "Вітаміни"
+  },
+  {
+    "date": "2026-10-10",
+    "category": "Навчання",
+    "amount": 25.0,
+    "currency": "USD",
+    "payment": "card:4111111111111111",
+    "note": "Онлайн-курс Dart"
+  },
+  {
+    "date": "2026-10-12",
+    "category": "Продукти",
+    "amount": 612.4,
+    "currency": "UAH",
+    "payment": "cash",
+    "note": "Ринок"
+  },
+  {
+    "date": "2026-10-14",
+    "category": "Транспорт",
+    "amount": 180.0,
+    "currency": "UAH",
+    "payment": "card:5500000000000004",
+    "note": "Таксі"
+  },
+  {
+    "date": "2026-10-17",
+    "category": "Кафе",
+    "amount": 260.0,
+    "currency": "UAH",
+    "payment": "cash",
+    "note": ""
+  },
+  {
+    "date": "2026-10-20",
+    "category": "Розваги",
+    "amount": 15.0,
+    "currency": "USD",
+    "payment": "card:4111111111111111",
+    "note": "Підписка на стрімінг"
+  },
+  {
+    "date": "2026-10-23",
+    "category": "Продукти",
+    "amount": 980.1,
+    "currency": "UAH",
+    "payment": "card:5500000000000004",
+    "note": "Закупівля на вихідні"
+  },
+  {
+    "date": "2026-10-27",
+    "category": "Аптека",
+    "amount": 8.9,
+    "currency": "EUR",
+    "payment": "cash",
+    "note": "Ліки в поїздці"
+  }
+]

@@ -1,23 +1,26 @@
 import 'package:args/command_runner.dart';
 
 import 'commands.dart';
-import 'expense.dart';
-import 'expense_data.dart';
-import 'expense_processing.dart';
+import 'json_storage.dart';
 
-/// Створює розбирач команд застосунку для витрат [expenses]
-CommandRunner<String> buildRunner(List<Expense> expenses) =>
-    CommandRunner('expense_journal', 'Журнал особистих витрат')
-      ..addCommand(ListCommand(expenses))
-      ..addCommand(ReportCommand(expenses));
+/// Створює розбирач команд застосунку
+CommandRunner<String> buildRunner() {
+  final runner =
+      CommandRunner<String>('expense_journal', 'Журнал особистих витрат')
+        ..addCommand(ListCommand())
+        ..addCommand(ReportCommand())
+        ..addCommand(AddCommand());
+  runner.argParser.addOption(
+    fileOption,
+    abbr: 'f',
+    help: 'Файл JSON з витратами',
+    defaultsTo: defaultDataPath,
+  );
+  return runner;
+}
 
 /// Запускає застосунок з аргументами командного рядка [arguments]
 Future<void> runApp(List<String> arguments) async {
-  final expenses = rawExpenses
-      .map(Expense.tryParse)
-      .nonNulls
-      .where((expense) => validateExpense(expense).isEmpty)
-      .toList();
-  final output = await buildRunner(expenses).run(arguments);
+  final output = await buildRunner().run(arguments);
   if (output != null) print(output);
 }
