@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
@@ -38,12 +39,22 @@ class const ExchangeRate({
 class NbuRatesClient {
   final http.Client _client;
 
-  /// Створює клієнт, що надсилає запити через [_client]
-  NbuRatesClient(this._client);
+  /// Адреса, на яку надсилається запит
+  final Uri uri;
 
-  /// Завантажує офіційні курси всіх валют на сьогодні
+  /// Створює клієнт, що надсилає запити через [_client] на адресу [uri]
+  NbuRatesClient(this._client, {Uri? uri}) : uri = uri ?? nbuRatesUri;
+
+  /// Завантажує курси на сьогодні; кидає [http.ClientException], [HttpException] або [FormatException]
   Future<List<ExchangeRate>> fetchRates() async {
-    final response = await _client.get(nbuRatesUri);
+    final response = await _client.get(uri);
+    if (response.statusCode < HttpStatus.ok ||
+        response.statusCode >= HttpStatus.multipleChoices) {
+      throw HttpException(
+        'Сервер відповів з кодом ${response.statusCode}',
+        uri: uri,
+      );
+    }
     final Object? decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! List<Object?>) {
       throw const FormatException('Відповідь НБУ має бути списком');

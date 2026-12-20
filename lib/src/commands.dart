@@ -23,6 +23,7 @@ const String _paymentOption = 'payment';
 const String _dateOption = 'date';
 const String _noteOption = 'note';
 const String _dryRunFlag = 'dry-run';
+const String _urlOption = 'url';
 
 const String _sortByDate = 'date';
 const String _sortByAmount = 'amount';
@@ -232,6 +233,15 @@ class ImportCommand extends ExpenseCommand {
 
 /// Команда `rates`: порівнює офіційні курси НБУ з курсами журналу
 class RatesCommand extends Command<String> {
+  /// Створює команду з опцією адреси API
+  RatesCommand() {
+    argParser.addOption(
+      _urlOption,
+      help: 'Адреса API курсів',
+      defaultsTo: '$nbuRatesUri',
+    );
+  }
+
   @override
   String get name => 'rates';
 
@@ -242,7 +252,9 @@ class RatesCommand extends Command<String> {
   Future<String> run() async {
     final client = http.Client();
     try {
-      final rates = await NbuRatesClient(client).fetchRates();
+      final uri = Uri.tryParse(argResults?.option(_urlOption) ?? '');
+      if (uri == null) usageException('Некоректна адреса API');
+      final rates = await NbuRatesClient(client, uri: uri).fetchRates();
       return [
         for (final rate in rates)
           if (Currency.tryParse(rate.code) case final currency?)
