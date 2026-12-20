@@ -10,7 +10,8 @@ CommandRunner<String> buildRunner() {
         ..addCommand(ListCommand())
         ..addCommand(ReportCommand())
         ..addCommand(AddCommand())
-        ..addCommand(ImportCommand());
+        ..addCommand(ImportCommand())
+        ..addCommand(RatesCommand());
   runner.argParser.addOption(
     fileOption,
     abbr: 'f',

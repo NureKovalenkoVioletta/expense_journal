@@ -1,10 +1,12 @@
 import 'package:args/command_runner.dart';
+import 'package:http/http.dart' as http;
 
 import 'csv_import.dart';
 import 'currency.dart';
 import 'expense.dart';
 import 'expense_processing.dart';
 import 'json_storage.dart';
+import 'nbu_client.dart';
 import 'payment.dart';
 
 /// Назва глобальної опції зі шляхом до файлу витрат
@@ -225,5 +227,30 @@ class ImportCommand extends ExpenseCommand {
     if (!isDryRun) await storage.save([...await storage.load(), ...imported]);
     return '${isDryRun ? 'Коректних' : 'Імпортовано'}: $accepted, '
         'пропущено: $skipped';
+  }
+}
+
+/// Команда `rates`: порівнює офіційні курси НБУ з курсами журналу
+class RatesCommand extends Command<String> {
+  @override
+  String get name => 'rates';
+
+  @override
+  String get description => 'Показати курси НБУ для валют журналу';
+
+  @override
+  Future<String> run() async {
+    final client = http.Client();
+    try {
+      final rates = await NbuRatesClient(client).fetchRates();
+      return [
+        for (final rate in rates)
+          if (Currency.tryParse(rate.code) case final currency?)
+            '${rate.code}: НБУ ${rate.uahRate} на ${rate.date}, '
+                'у журналі ${currency.uahRate}',
+      ].join('\n');
+    } finally {
+      client.close();
+    }
   }
 }
