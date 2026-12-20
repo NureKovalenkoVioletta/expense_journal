@@ -1,5 +1,6 @@
 import 'package:args/command_runner.dart';
 
+import 'csv_import.dart';
 import 'currency.dart';
 import 'expense.dart';
 import 'expense_processing.dart';
@@ -19,6 +20,7 @@ const String _currencyOption = 'currency';
 const String _paymentOption = 'payment';
 const String _dateOption = 'date';
 const String _noteOption = 'note';
+const String _dryRunFlag = 'dry-run';
 
 const String _sortByDate = 'date';
 const String _sortByAmount = 'amount';
@@ -182,4 +184,46 @@ class AddCommand extends ExpenseCommand {
   String _option(String name) =>
       argResults?.option(name) ??
       usageException('Не задано обов’язкову опцію --$name');
+}
+
+/// Команда `import`: додає до файлу витрати з текстового файлу CSV
+class ImportCommand extends ExpenseCommand {
+  /// Створює команду з прапорцем перевірки без збереження
+  ImportCommand() {
+    argParser.addFlag(
+      _dryRunFlag,
+      help: 'Лише перевірити файл, нічого не зберігаючи',
+      negatable: false,
+    );
+  }
+
+  @override
+  String get name => 'import';
+
+  @override
+  String get description => 'Додати витрати з файлу CSV';
+
+  @override
+  String get invocation => 'expense_journal import <файл.csv>';
+
+  @override
+  Future<String> run() async {
+    final paths = argResults?.rest ?? const [];
+    if (paths.length != 1) usageException('Потрібно вказати один файл CSV');
+    final isDryRun = argResults?.flag(_dryRunFlag) ?? false;
+    final imported = <Expense>[];
+    var accepted = 0;
+    var skipped = 0;
+    await for (final expense in readCsvExpenses(paths.single)) {
+      if (expense == null) {
+        skipped++;
+        continue;
+      }
+      accepted++;
+      if (!isDryRun) imported.add(expense);
+    }
+    if (!isDryRun) await storage.save([...await storage.load(), ...imported]);
+    return '${isDryRun ? 'Коректних' : 'Імпортовано'}: $accepted, '
+        'пропущено: $skipped';
+  }
 }

@@ -9,7 +9,8 @@ CommandRunner<String> buildRunner() {
       CommandRunner<String>('expense_journal', 'Журнал особистих витрат')
         ..addCommand(ListCommand())
         ..addCommand(ReportCommand())
-        ..addCommand(AddCommand());
+        ..addCommand(AddCommand())
+        ..addCommand(ImportCommand());
   runner.argParser.addOption(
     fileOption,
     abbr: 'f',
