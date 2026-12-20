@@ -3,6 +3,7 @@ library;
 
 export 'src/app.dart';
 export 'src/async_repository.dart';
+export 'src/commands.dart';
 export 'src/currency.dart';
 export 'src/expense.dart';
 export 'src/expense_data.dart';

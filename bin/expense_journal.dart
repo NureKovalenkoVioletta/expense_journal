@@ -1,3 +1,3 @@
 import 'package:expense_journal/expense_journal.dart';
 
-void main() => runApp();
+Future<void> main(List<String> arguments) => runApp(arguments);
