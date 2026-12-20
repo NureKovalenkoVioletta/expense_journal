@@ -1,4 +1,3 @@
-import 'package:expense_journal/expense_data.dart';
 import 'package:expense_journal/expense_journal.dart';
 import 'package:test/test.dart';
 
