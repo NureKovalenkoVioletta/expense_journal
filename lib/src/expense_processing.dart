@@ -5,6 +5,7 @@ import 'payment.dart';
 /// Перевіряє значення [expense] і повертає перелік виявлених порушень
 List<String> validateExpense(Expense expense) => [
   if (expense.amount <= 0) 'сума не додатна',
+  if (!expense.amount.isFinite) 'сума завелика',
   if (expense.date.isAfter(DateTime.now())) 'дата в майбутньому',
   if (expense.knownCurrency == null)
     'непідтримувана валюта ${expense.currency}',

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'currency.dart';
 import 'payment.dart';
 import 'repository.dart';
@@ -13,6 +15,12 @@ const String fieldSeparator = ';';
 
 /// Кількість полів у коректному рядку
 const int expenseFieldCount = 6;
+
+const int _fnvOffsetBasis = 0x811c9dc5;
+const int _fnvPrime = 0x01000193;
+const int _uint32Mask = 0xffffffff;
+const int _hexRadix = 16;
+const int _idLength = 8;
 
 /// Запис про одну витрату
 class const Expense({
@@ -122,8 +130,16 @@ class const Expense({
   /// Дата витрати у форматі РРРР-ММ-ДД
   String get isoDate => date.toIso8601String().split('T').first;
 
+  /// Короткий код витрати – хеш FNV-1a усіх її полів
   @override
-  String get id => '$isoDate/$category';
+  String get id => utf8
+      .encode(jsonEncode(toJson()))
+      .fold(
+        _fnvOffsetBasis,
+        (hash, byte) => ((hash ^ byte) * _fnvPrime) & _uint32Mask,
+      )
+      .toRadixString(_hexRadix)
+      .padLeft(_idLength, '0');
 
   @override
   String toString() =>
