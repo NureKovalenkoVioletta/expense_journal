@@ -34,8 +34,11 @@ Handler buildHandler(JsonExpenseStorage storage) {
 
 /// Запускає HTTP-сервіс на локальній адресі та порту [port]
 Future<void> runServer({int port = defaultPort}) async {
+  final handler = const Pipeline()
+      .addMiddleware(logRequests())
+      .addHandler(buildHandler(JsonExpenseStorage(defaultDataPath)));
   final server = await shelf_io.serve(
-    buildHandler(JsonExpenseStorage(defaultDataPath)),
+    handler,
     InternetAddress.loopbackIPv4,
     port,
   );
