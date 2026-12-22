@@ -1,7 +1,7 @@
 name: expense_journal
-description: A sample command-line application.
+description: "Журнал особистих витрат: консольний застосунок і HTTP-сервіс"
 version: 1.0.0
-# repository: https://github.com/my_org/my_repo
+repository: https://github.com/NureKovalenkoVioletta/expense_journal
 
 environment:
   sdk: ^3.13.4
