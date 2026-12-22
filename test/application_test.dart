@@ -9,7 +9,7 @@ import 'package:path/path.dart' as p;
 import 'package:shelf/shelf.dart';
 import 'package:test/test.dart';
 
-const double rateTolerance = 1e-9;
+const double doubleTolerance = 1e-9;
 
 final Expense groceries = Expense.fromCsv(
   '2026-10-01;Продукти;845.30;UAH;cash;Тижневі покупки',
@@ -18,6 +18,9 @@ final Expense course = Expense.fromCsv(
   '2026-10-10;Навчання;25.00;USD;cash;Онлайн-курс',
 );
 final Expense coffee = Expense.fromCsv('2026-10-12;Кафе;95.50;UAH;cash;Кава');
+final Expense lunch = Expense.fromCsv(
+  '2026-10-15;Кафе;200.00;UAH;card:4111111111111111;Обід',
+);
 
 NbuRatesClient ratesClient(String body, {int status = HttpStatus.ok}) =>
     NbuRatesClient(
@@ -52,6 +55,30 @@ void main() {
     });
   });
 
+  group('Обробка витрат', () {
+    test('validateExpense повертає всі порушення', () {
+      final invalid = Expense.fromCsv('2026-10-12;;-5;GBP;card:123;Помилка');
+      expect(validateExpense(coffee), isEmpty);
+      expect(validateExpense(invalid), [
+        'сума не додатна',
+        'непідтримувана валюта GBP',
+        'порожня категорія',
+        'некоректний спосіб оплати card:123',
+      ]);
+    });
+
+    test('сума у валюті перераховується в гривні', () {
+      expect(course.amountInUah, closeTo(1126.25, doubleTolerance));
+    });
+
+    test('номер картки й рахунку маскується', () {
+      const iban = 'transfer:UA213223130000026007233566001';
+      expect(lunch.paymentMethod?.masked, '**** **** **** 1111');
+      expect(Payment.tryParse(iban)?.masked, 'UA** **** **** 6001');
+      expect(Payment.tryParse('card:123'), isNull);
+    });
+  });
+
   group('Сховище JSON', () {
     test('load повертає порожній список, якщо файлу немає', () async {
       expect(await storage.load(), isEmpty);
@@ -77,6 +104,22 @@ void main() {
       await storage.save([coffee, groceries, course]);
       final output = await run(['list', '-s', 'amount', '-d', '-n', '2']);
       expect(output, '$course\n$groceries');
+    });
+
+    test('report рахує суми за категоріями', () async {
+      await storage.save([groceries, coffee, lunch]);
+      expect(
+        await run(['report']),
+        'Продукти: 845.30 UAH\nКафе: 295.50 UAH\nРазом: 1140.80 UAH',
+      );
+    });
+
+    test('report рахує суми за способами оплати', () async {
+      await storage.save([groceries, coffee, lunch]);
+      expect(
+        await run(['report', '--by', 'payment']),
+        'готівка: 940.80 UAH\nкартка: 200.00 UAH\nРазом: 1140.80 UAH',
+      );
     });
 
     test('add зберігає витрату з опцій', () async {
@@ -167,7 +210,7 @@ void main() {
       );
       final rate = (await client.fetchRates()).single;
       expect(rate.code, 'USD');
-      expect(rate.uahRate, closeTo(45.2247, rateTolerance));
+      expect(rate.uahRate, closeTo(45.2247, doubleTolerance));
       expect(rate.date, '21.12.2026');
     });
 
