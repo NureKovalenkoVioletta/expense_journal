@@ -42,6 +42,9 @@ class const Expense({
   /// Довільна примітка
   required final String note,
 }) implements Identifiable {
+  /// Створює витрату із заданими полями
+  this;
+
   /// Створює витрату з рядка журналу [line] або кидає [FormatException], якщо рядок пошкоджений
   factory Expense.fromCsv(String line) =>
       tryParse(line) ??

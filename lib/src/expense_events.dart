@@ -24,6 +24,9 @@ class const ExpenseEvent(
   /// Витрата, якої стосується подія
   final Expense expense,
 ) {
+  /// Створює подію [change] для витрати [expense]
+  this;
+
   @override
   String toString() => '${change.label}: $expense';
 }

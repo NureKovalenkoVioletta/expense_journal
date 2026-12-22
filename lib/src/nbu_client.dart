@@ -21,6 +21,9 @@ class const ExchangeRate({
   /// Дата, на яку встановлено курс, у форматі ДД.ММ.РРРР
   required final String date,
 }) {
+  /// Створює курс валюти із заданими полями
+  this;
+
   /// Створює курс із запису відповіді API або кидає [FormatException]
   factory ExchangeRate.fromJson(Map<String, Object?> json) {
     try {
